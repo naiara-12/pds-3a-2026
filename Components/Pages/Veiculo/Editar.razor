@@ -1,0 +1,162 @@
+﻿@page "/veiculos/editar/{Id:int}"
+@rendermode InteractiveServer
+@inject VeiculoDAO dao
+@inject NavigationManager NavigationManager
+
+<PageTitle>Editar Veículo - Cadastro de Veículos</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Edição de Veículo</h2>
+    </div>
+</div>
+
+<div class="custom-table-card p-4">
+
+    @if (!encontrado)
+    {
+        <div class="alert alert-warning">@(erro ?? "Veículo não encontrado.")</div>
+        <a href="/veiculos" class="btn btn-light border">Voltar para a listagem</a>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(erro))
+        {
+            <div class="alert alert-danger">@erro</div>
+        }
+
+        <EditForm Model="veiculo" OnValidSubmit="Salvar">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="alert alert-danger" />
+
+            <div class="row mb-3">
+                <div class="col-md-2">
+                    <label for="id" class="form-label">ID</label>
+                    <input id="id" class="form-control" value="@veiculo.Id" disabled />
+                </div>
+                <div class="col-md-3">
+                    <label for="placa" class="form-label">Placa</label>
+                    <InputText id="placa" class="form-control" @bind-Value="veiculo.Placa" />
+                    <ValidationMessage For="() => veiculo.Placa" />
+                </div>
+                <div class="col-md-3">
+                    <label for="marca" class="form-label">Marca</label>
+                    <InputText id="marca" class="form-control" @bind-Value="veiculo.Marca" />
+                    <ValidationMessage For="() => veiculo.Marca" />
+                </div>
+                <div class="col-md-4">
+                    <label for="modelo" class="form-label">Modelo</label>
+                    <InputText id="modelo" class="form-control" @bind-Value="veiculo.Modelo" />
+                    <ValidationMessage For="() => veiculo.Modelo" />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <label for="ano" class="form-label">Ano</label>
+                    <InputNumber id="ano" class="form-control" @bind-Value="veiculo.Ano"
+                                 ParsingErrorMessage="O ano deve ser um número válido." />
+                    <ValidationMessage For="() => veiculo.Ano" />
+                </div>
+                <div class="col-md-3">
+                    <label for="cor" class="form-label">Cor</label>
+                    <InputText id="cor" class="form-control" @bind-Value="veiculo.Cor" />
+                    <ValidationMessage For="() => veiculo.Cor" />
+                </div>
+                <div class="col-md-3">
+                    <label for="combustivel" class="form-label">Combustível</label>
+                    <InputSelect id="combustivel" class="form-select" @bind-Value="veiculo.Combustivel">
+                        <option value="Flex">Flex</option>
+                        <option value="Gasolina">Gasolina</option>
+                        <option value="Etanol">Etanol</option>
+                        <option value="Diesel">Diesel</option>
+                        <option value="GNV">GNV</option>
+                        <option value="Eletrico">Elétrico</option>
+                        <option value="Hibrido">Híbrido</option>
+                    </InputSelect>
+                    <ValidationMessage For="() => veiculo.Combustivel" />
+                </div>
+                <div class="col-md-3">
+                    <label for="quilometragem" class="form-label">Quilometragem</label>
+                    <InputNumber id="quilometragem" class="form-control" @bind-Value="veiculo.Quilometragem"
+                                 ParsingErrorMessage="A quilometragem deve ser um número válido." />
+                    <ValidationMessage For="() => veiculo.Quilometragem" />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="valor" class="form-label">Valor (R$)</label>
+                    <InputNumber id="valor" class="form-control" step="0.01" @bind-Value="veiculo.Valor"
+                                 ParsingErrorMessage="O valor deve ser um número válido." />
+                    <ValidationMessage For="() => veiculo.Valor" />
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> Salvar alterações
+                </button>
+                <a href="/veiculos" class="btn btn-light border">
+                    Cancelar
+                </a>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+
+    // O {Id:int} da rota chega aqui
+    [Parameter]
+    public int Id { get; set; }
+
+    private Veiculo veiculo = new();
+    private bool encontrado = false;
+    private string? erro;
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            // 1. identifica o veículo pelo Id da URL
+            // 2. recupera as informações cadastradas
+            var resultado = dao.BuscarPorId(Id);
+
+            if (resultado != null)
+            {
+                // 3. guarda no objeto que o formulário está usando
+                veiculo = resultado;
+                encontrado = true;
+            }
+        }
+        catch (Exception)
+        {
+            erro = "Não foi possível carregar o veículo. Verifique a conexão com o banco de dados.";
+        }
+    }
+
+    private void Salvar()
+    {
+        try
+        {
+            veiculo.Placa = veiculo.Placa.Trim().ToUpper();
+
+            // 5. salva as alterações no banco
+            dao.Atualizar(veiculo);
+        }
+        catch (InvalidOperationException ex)
+        {
+            erro = ex.Message;
+            return;
+        }
+        catch (Exception)
+        {
+            erro = "Não foi possível salvar as alterações. Verifique a conexão com o banco de dados e tente novamente.";
+            return;
+        }
+
+        NavigationManager.NavigateTo("/veiculos?msg=atualizado");
+    }
+
+}

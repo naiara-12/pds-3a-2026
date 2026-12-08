@@ -1,20 +1,31 @@
-CREATE DATABASE pds_app_web;
+
+
+
+IF DB_ID('pds_app_web') IS NULL
+BEGIN
+    EXEC('CREATE DATABASE pds_app_web');
+END;
+GO
+
 USE pds_app_web;
+GO
 
 CREATE TABLE processos (
-	id_pro INT NOT NULL AUTO_INCREMENT,
-    numero_pro VARCHAR(200) NOT NULL, 
+    id_pro INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    numero_pro VARCHAR(200) NOT NULL,
     data_pro DATE NOT NULL,
-    interessado_pro VARCHAR(200) NOT NULL, 
+    interessado_pro VARCHAR(200) NOT NULL,
     assunto_pro VARCHAR(300) NOT NULL,
     descricao_pro TEXT NULL,
-    situacao_pro VARCHAR(50) NOT NULL DEFAULT "Aberto",
-    
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    
-    PRIMARY KEY(id_pro)
-);
+    situacao_pro VARCHAR(50) NOT NULL DEFAULT 'Aberto',
 
+    created_at DATETIME NOT NULL DEFAULT GETDATE()
+);
+GO
+
+-- =====================================================
+-- CADASTRO DE PROCESSOS
+-- =====================================================
 
 INSERT INTO processos
     (numero_pro, data_pro, interessado_pro, assunto_pro, descricao_pro, situacao_pro)
@@ -29,24 +40,47 @@ VALUES
     ('PROC-2026-008', '2026-04-20', 'Pedro Almeida', 'Denuncia administrativa', 'Registro de denuncia sobre irregularidade em estabelecimento.', 'Aberto'),
     ('PROC-2026-009', '2026-05-08', 'Instituto Novo Futuro', 'Convenio institucional', NULL, 'Pendente'),
     ('PROC-2026-010', '2026-05-25', 'Comercio Central Ltda.', 'Baixa de inscricao', 'Solicitacao de encerramento e baixa da inscricao municipal.', 'Arquivado');
+GO
+
+-- =====================================================
+-- TABELA: VEICULOS
+-- =====================================================
+
+CREATE TABLE veiculos (
+    id_vei INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    placa_vei VARCHAR(8) NULL,
+    marca_vei VARCHAR(100) NOT NULL,
+    modelo_vei VARCHAR(100) NOT NULL,
+    ano_vei INT NOT NULL,
+    cor_vei VARCHAR(50) NOT NULL,
+    combustivel_vei VARCHAR(30) NOT NULL DEFAULT 'Flex',
+    quilometragem_vei INT NOT NULL DEFAULT 0,
+    valor_vei DECIMAL(12,2) NOT NULL,
+
+    created_at DATETIME NOT NULL DEFAULT GETDATE(),
+
+    CONSTRAINT uk_placa_vei UNIQUE (placa_vei)
+);
+GO
 
 
-/*
-INSERT INTO processos 
-(numero_pro, interessado_pro, assunto_pro, descricao_pro, situacao_pro)
+INSERT INTO veiculos
+    (placa_vei, marca_vei, modelo_vei, ano_vei, cor_vei, combustivel_vei, quilometragem_vei, valor_vei)
 VALUES
-('2026/000001', 'João da Silva', 'Solicitação de documentação', 'Solicitação para análise e regularização de documentação.', 'Aberto'),
-('2026/000002', 'Maria Oliveira', 'Pedido de licença', 'Pedido de licença para funcionamento de estabelecimento comercial.', 'Em análise'),
-('2026/000003', 'Carlos Santos', 'Requerimento administrativo', 'Requerimento referente à atualização de cadastro junto ao órgão responsável.', 'Aberto'),
-('2026/000004', 'Ana Pereira', 'Solicitação de atendimento', 'Solicitação de atendimento para esclarecimento de pendências administrativas.', 'Concluído'),
-('2026/000005', 'Empresa XYZ Ltda.', 'Regularização cadastral', 'Processo destinado à regularização de informações cadastrais da empresa.', 'Em análise'),
-('2026/000006', 'Pedro Almeida', 'Pedido de revisão', 'Solicitação de revisão de decisão administrativa anteriormente registrada.', 'Aberto'),
-('2026/000007', 'Fernanda Costa', 'Solicitação de certidão', 'Pedido de emissão de certidão para fins administrativos.', 'Concluído'),
-('2026/000008', 'Comércio ABC Ltda.', 'Pedido de autorização', 'Solicitação de autorização para realização de atividade comercial.', 'Pendente'),
-('2026/000009', 'Ricardo Martins', 'Atualização de cadastro', 'Solicitação de atualização dos dados cadastrais do interessado.', 'Em análise'),
-('2026/000010', 'Juliana Ferreira', 'Recurso administrativo', 'Apresentação de recurso contra decisão emitida em processo anterior.', 'Aberto');
-*/
+    ('ABC1D23', 'Fiat', 'Uno', 2015, 'Branco', 'Flex', 98000, 28500.00),
+    ('BRA2E19', 'Volkswagen', 'Gol', 2018, 'Prata', 'Flex', 65000, 42000.00),
+    ('DEF4G56', 'Chevrolet', 'Onix', 2020, 'Preto', 'Flex', 38000, 62900.00),
+    ('GHI7J89', 'Toyota', 'Corolla', 2021, 'Cinza', 'Gasolina', 27000, 125000.00),
+    ('JKL0M12', 'Honda', 'Civic', 2019, 'Branco', 'Gasolina', 51000, 98000.00),
+    ('MNO3P45', 'Ford', 'Ranger', 2017, 'Vermelho', 'Diesel', 120000, 135000.00),
+    ('PQR6S78', 'Hyundai', 'HB20', 2022, 'Azul', 'Flex', 15000, 74500.00),
+    ('STU9V01', 'Renault', 'Kwid', 2023, 'Laranja', 'Flex', 8000, 58000.00),
+    ('VWX2Y34', 'Nissan', 'Kicks', 2021, 'Prata', 'Flex', 33000, 99900.00),
+    ('YZA5B67', 'Toyota', 'Hilux', 2016, 'Branco', 'Diesel', 145000, 158000.00);
+GO
 
 
 
-
+SELECT * FROM processos;
+SELECT * FROM veiculos;
+GO

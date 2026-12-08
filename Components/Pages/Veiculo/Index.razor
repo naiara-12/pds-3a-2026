@@ -1,0 +1,140 @@
+﻿@page "/veiculos"
+@rendermode InteractiveServer
+@inject VeiculoDAO dao
+@inject IJSRuntime JS
+
+<PageTitle>Veículos - Cadastro de Veículos</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Consulta de Veículos</h2>
+    </div>
+    <div>
+        <a href="/veiculos/cadastro" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Novo Veículo
+        </a>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(mensagem))
+{
+    <div class="alert alert-@tipoMensagem">@mensagem</div>
+}
+
+<div class="custom-table-card">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Placa</th>
+                    <th>Marca</th>
+                    <th>Modelo</th>
+                    <th>Ano</th>
+                    <th>Cor</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (veiculos.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            Nenhum veículo cadastrado.
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var v in veiculos)
+                {
+                    <tr>
+                        <td>@v.Id</td>
+                        <td>@v.Placa</td>
+                        <td>@v.Marca</td>
+                        <td>@v.Modelo</td>
+                        <td>@v.Ano</td>
+                        <td>@v.Cor</td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a href="/veiculos/editar/@v.Id" class="btn btn-light border text-primary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <button type="button" class="btn btn-light border text-danger" title="Excluir"
+                                        @onclick="() => Excluir(v)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+
+    // Recebe o "?msg=..." que vem na URL (vindo do cadastro ou da edição)
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "msg")]
+    public string? Msg { get; set; }
+
+    private List<Veiculo> veiculos = new();
+    private string? mensagem;
+    private string tipoMensagem = "success";
+
+    protected override void OnInitialized()
+    {
+        if (Msg == "cadastrado")
+        {
+            mensagem = "Veículo cadastrado com sucesso!";
+        }
+        else if (Msg == "atualizado")
+        {
+            mensagem = "Veículo atualizado com sucesso!";
+        }
+
+        CarregarVeiculos();
+    }
+
+    private void CarregarVeiculos()
+    {
+        try
+        {
+            veiculos = dao.Listar();
+        }
+        catch (Exception)
+        {
+            mensagem = "Não foi possível carregar os veículos. Verifique a conexão com o banco de dados.";
+            tipoMensagem = "danger";
+        }
+    }
+
+    private async Task Excluir(Veiculo v)
+    {
+        // Pede confirmação ao usuário antes de excluir
+        bool confirmado = await JS.InvokeAsync<bool>("confirm",
+            $"Deseja realmente excluir o veículo {v.Marca} {v.Modelo} (placa {v.Placa})?");
+
+        if (!confirmado)
+        {
+            return;
+        }
+
+        try
+        {
+            dao.Excluir(v.Id);
+            mensagem = "Veículo excluído com sucesso!";
+            tipoMensagem = "success";
+            CarregarVeiculos();
+        }
+        catch (Exception)
+        {
+            mensagem = "Não foi possível excluir o veículo. Tente novamente.";
+            tipoMensagem = "danger";
+        }
+    }
+
+}
